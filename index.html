@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackathon Prizes Reveal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #120c0e;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      color: #f5efe6;
+    }
+
+    .prizes-scene {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      overflow: hidden;
+      background: #2b1815 url("bg.jpg") center bottom / cover no-repeat;
+    }
+
+    .prizes-scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 45%, rgba(12, 6, 8, 0.55) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .navbar {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 22px);
+      padding: 10px 26px;
+      background: rgba(15, 10, 12, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 220, 175, 0.14);
+      border-radius: 999px;
+      z-index: 10;
+      max-width: 94vw;
+    }
+
+    .navbar a {
+      color: #f5efe6;
+      text-decoration: none;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .navbar a:hover {
+      opacity: 1;
+      color: #f7dfc0;
+    }
+
+    .title {
+      position: absolute;
+      top: 12%;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      letter-spacing: 0.28em;
+      color: #f7dfc0;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+      font-weight: 300;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .leaves-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .leaf {
+      position: absolute;
+      top: -20px;
+      width: 12px;
+      height: 8px;
+      background: linear-gradient(135deg, #d95d2b, #9c2b1b);
+      border-radius: 80% 0 80% 0;
+      opacity: 0.75;
+    }
+
+    .stack {
+      position: absolute;
+      bottom: 9%;
+      width: clamp(56px, 6.2vw, 84px);
+      height: clamp(160px, 18vw, 230px);
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .stack-1 { left: 34%; }
+    .stack-2 { left: 50%; }
+    .stack-3 { left: 66%; }
+
+    .roll {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      transform-origin: center center;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+      will-change: transform;
+    }
+
+    .roll:nth-child(1) { bottom: 0%; z-index: 1; }
+    .roll:nth-child(2) { bottom: 23%; z-index: 2; }
+    .roll:nth-child(3) { bottom: 46%; z-index: 3; }
+    .roll:nth-child(4) { bottom: 69%; z-index: 4; }
+
+    .prize-card {
+      position: absolute;
+      bottom: 108%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: clamp(120px, 13vw, 165px);
+      padding: 14px 12px;
+      text-align: center;
+      background: rgba(12, 8, 10, 0.8);
+      border: 1px solid rgba(255, 220, 175, 0.3);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      color: #fff;
+      opacity: 0;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 5;
+    }
+
+    .prizes-scene.is-static .prize-card {
+      opacity: 1;
+    }
+
+    .prize-card .rank {
+      font-size: clamp(0.75rem, 1vw, 0.92rem);
+      letter-spacing: 0.16em;
+      color: #f3d5a5;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .prize-card .amount {
+      font-size: clamp(1rem, 1.5vw, 1.32rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .samurai {
+      position: absolute;
+      bottom: 5%;
+      left: -240px;
+      height: clamp(190px, 28vh, 310px);
+      width: auto;
+      aspect-ratio: 3 / 4;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+      will-change: transform;
+    }
+
+    .replay-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 24px;
+      padding: 8px 16px;
+      background: rgba(15, 10, 12, 0.65);
+      border: 1px solid rgba(255, 220, 175, 0.3);
+      border-radius: 999px;
+      color: #f7dfc0;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      background: rgba(247, 223, 192, 0.18);
+    }
+
+    @media (max-width: 768px) {
+      .stack-1 { left: 22%; }
+      .stack-2 { left: 50%; }
+      .stack-3 { left: 78%; }
+      .prize-card {
+        bottom: 118%;
+        width: clamp(92px, 24vw, 128px);
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="prizes-scene" id="prizes" aria-label="Hackathon Prizes">
+    <nav class="navbar" aria-label="Primary Navigation">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#sponsors">Sponsors</a>
+      <a href="#theme">Theme</a>
+      <a href="#challenge">Challenge</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contacts">Contacts</a>
+    </nav>
+
+    <h1 class="title">PRIZES</h1>
+    <div class="leaves-layer" id="leaves" aria-hidden="true"></div>
+
+    <div class="stack stack-1">
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <div class="prize-card" id="card-3">
+        <div class="rank">3RD</div>
+        <div class="amount">₹25,000</div>
+      </div>
+    </div>
+
+    <div class="stack stack-2">
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <div class="prize-card" id="card-2">
+        <div class="rank">2ND</div>
+        <div class="amount">₹50,000</div>
+      </div>
+    </div>
+
+    <div class="stack stack-3">
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <img src="roll.png" class="roll" alt="" />
+      <div class="prize-card" id="card-1">
+        <div class="rank">1ST</div>
+        <div class="amount">₹1,00,000</div>
+      </div>
+    </div>
+
+    <img src="samurai.png" class="samurai" id="samurai" alt="Samurai walking past prize stacks" />
+    <button class="replay-btn" id="replayBtn" type="button">Replay</button>
+  </section>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const scene = document.getElementById("prizes");
+      const samurai = document.getElementById("samurai");
+      const leavesLayer = document.getElementById("leaves");
+      const replayBtn = document.getElementById("replayBtn");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!window.gsap || !window.ScrollTrigger || reducedMotion) {
+        scene.classList.add("is-static");
+        replayBtn.hidden = true;
+        return;
+      }
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      for (let i = 0; i < 16; i++) {
+        const leaf = document.createElement("div");
+        leaf.className = "leaf";
+        leavesLayer.appendChild(leaf);
+        gsap.set(leaf, { left: `${Math.random() * 100}%`, scale: 0.6 + Math.random() * 0.9 });
+        gsap.to(leaf, {
+          y: () => window.innerHeight + 40,
+          x: (Math.random() - 0.5) * 220,
+          rotation: 360 * (Math.random() > 0.5 ? 1 : -1),
+          duration: 6 + Math.random() * 6,
+          delay: Math.random() * 6,
+          repeat: -1,
+          ease: "none"
+        });
+      }
+
+      const SCATTER = [
+        { x: -38, yPad: 10, rotation: -68 },
+        { x: 42,  yPad: 6,  rotation: 82 },
+        { x: -24, yPad: 4,  rotation: -112 },
+        { x: 56,  yPad: 0,  rotation: 96 }
+      ];
+      const WALK_DURATION = 8.6;
+      const START_OFFSET = 240; // matches .samurai CSS left: -240px
+
+      const travelDistance = () => scene.clientWidth + START_OFFSET + 80;
+      const hitLead = samurai.offsetWidth * 0.72;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: scene,
+          start: "top top",
+          end: () => `+=${Math.round(window.innerHeight * 2.6)}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true
+        }
+      });
+
+      // Scrubbed walk + bobbing so the samurai stops completely when scrolling stops.
+      tl.to(samurai, { x: travelDistance, duration: WALK_DURATION, ease: "none" }, 0);
+      tl.to(samurai, { y: -8, duration: WALK_DURATION / 28, repeat: 27, yoyo: true, ease: "sine.inOut" }, 0);
+
+      scene.querySelectorAll(".stack").forEach((stack) => {
+        const rolls = stack.querySelectorAll(".roll");
+        const card = stack.querySelector(".prize-card");
+        const scaleX = stack.clientWidth / 84;
+        const stackHeight = stack.clientHeight;
+        const progress = Math.max(0, Math.min(1, (stack.offsetLeft - hitLead + START_OFFSET) / travelDistance()));
+        const atTime = progress * WALK_DURATION;
+
+        gsap.set(card, { xPercent: -50, x: 0, y: 20, opacity: 0 });
+
+        rolls.forEach((roll, i) => {
+          const cfg = SCATTER[i];
+          tl.to(roll, {
+            x: cfg.x * scaleX,
+            y: i * 0.22 * stackHeight + cfg.yPad,
+            rotation: cfg.rotation,
+            duration: 0.72,
+            ease: "bounce.out"
+          }, atTime + i * 0.05);
+        });
+
+        tl.to(card, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, atTime + 0.35);
+      });
+
+      replayBtn.addEventListener("click", () => {
+        window.scrollTo({ top: tl.scrollTrigger.start, behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>
